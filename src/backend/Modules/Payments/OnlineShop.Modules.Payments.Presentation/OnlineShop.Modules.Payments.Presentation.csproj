@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Payments presentation: HTTP endpoints and request/response mapping. Calls Application only. -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\OnlineShop.Modules.Payments.Application\OnlineShop.Modules.Payments.Application.csproj" />
+  </ItemGroup>
+</Project>

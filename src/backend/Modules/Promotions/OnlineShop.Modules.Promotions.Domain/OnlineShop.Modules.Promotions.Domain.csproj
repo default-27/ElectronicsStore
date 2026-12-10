@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Promotions domain: entities, value objects and invariants. No framework or other-module dependencies. -->
+</Project>

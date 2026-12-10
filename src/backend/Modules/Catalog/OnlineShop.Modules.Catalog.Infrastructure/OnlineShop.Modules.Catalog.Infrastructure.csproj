@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Catalog infrastructure: persistence, messaging and provider adapters, plus the module's composition entry point. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\BuildingBlocks\OnlineShop.BuildingBlocks.Infrastructure\OnlineShop.BuildingBlocks.Infrastructure.csproj" />
+    <ProjectReference Include="..\OnlineShop.Modules.Catalog.Application\OnlineShop.Modules.Catalog.Application.csproj" />
+    <ProjectReference Include="..\OnlineShop.Modules.Catalog.Presentation\OnlineShop.Modules.Catalog.Presentation.csproj" />
+  </ItemGroup>
+</Project>

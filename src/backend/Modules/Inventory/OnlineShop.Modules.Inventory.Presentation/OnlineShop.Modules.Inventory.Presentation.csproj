@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Inventory presentation: HTTP endpoints and request/response mapping. Calls Application only. -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\OnlineShop.Modules.Inventory.Application\OnlineShop.Modules.Inventory.Application.csproj" />
+  </ItemGroup>
+</Project>

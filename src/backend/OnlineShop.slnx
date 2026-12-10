@@ -1,0 +1,88 @@
+<Solution>
+  <Folder Name="/BuildingBlocks/">
+    <Project Path="BuildingBlocks/OnlineShop.BuildingBlocks.Infrastructure/OnlineShop.BuildingBlocks.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/Modules/" />
+  <Folder Name="/Modules/Accounts/">
+    <Project Path="Modules/Accounts/OnlineShop.Modules.Accounts.Application/OnlineShop.Modules.Accounts.Application.csproj" />
+    <Project Path="Modules/Accounts/OnlineShop.Modules.Accounts.Contracts/OnlineShop.Modules.Accounts.Contracts.csproj" />
+    <Project Path="Modules/Accounts/OnlineShop.Modules.Accounts.Domain/OnlineShop.Modules.Accounts.Domain.csproj" />
+    <Project Path="Modules/Accounts/OnlineShop.Modules.Accounts.Infrastructure/OnlineShop.Modules.Accounts.Infrastructure.csproj" />
+    <Project Path="Modules/Accounts/OnlineShop.Modules.Accounts.Presentation/OnlineShop.Modules.Accounts.Presentation.csproj" />
+  </Folder>
+  <Folder Name="/Modules/Cart/">
+    <Project Path="Modules/Cart/OnlineShop.Modules.Cart.Application/OnlineShop.Modules.Cart.Application.csproj" />
+    <Project Path="Modules/Cart/OnlineShop.Modules.Cart.Contracts/OnlineShop.Modules.Cart.Contracts.csproj" />
+    <Project Path="Modules/Cart/OnlineShop.Modules.Cart.Domain/OnlineShop.Modules.Cart.Domain.csproj" />
+    <Project Path="Modules/Cart/OnlineShop.Modules.Cart.Infrastructure/OnlineShop.Modules.Cart.Infrastructure.csproj" />
+    <Project Path="Modules/Cart/OnlineShop.Modules.Cart.Presentation/OnlineShop.Modules.Cart.Presentation.csproj" />
+  </Folder>
+  <Folder Name="/Modules/Catalog/">
+    <Project Path="Modules/Catalog/OnlineShop.Modules.Catalog.Application/OnlineShop.Modules.Catalog.Application.csproj" />
+    <Project Path="Modules/Catalog/OnlineShop.Modules.Catalog.Contracts/OnlineShop.Modules.Catalog.Contracts.csproj" />
+    <Project Path="Modules/Catalog/OnlineShop.Modules.Catalog.Domain/OnlineShop.Modules.Catalog.Domain.csproj" />
+    <Project Path="Modules/Catalog/OnlineShop.Modules.Catalog.Infrastructure/OnlineShop.Modules.Catalog.Infrastructure.csproj" />
+    <Project Path="Modules/Catalog/OnlineShop.Modules.Catalog.Presentation/OnlineShop.Modules.Catalog.Presentation.csproj" />
+  </Folder>
+  <Folder Name="/Modules/Checkout/">
+    <Project Path="Modules/Checkout/OnlineShop.Modules.Checkout.Application/OnlineShop.Modules.Checkout.Application.csproj" />
+    <Project Path="Modules/Checkout/OnlineShop.Modules.Checkout.Contracts/OnlineShop.Modules.Checkout.Contracts.csproj" />
+    <Project Path="Modules/Checkout/OnlineShop.Modules.Checkout.Domain/OnlineShop.Modules.Checkout.Domain.csproj" />
+    <Project Path="Modules/Checkout/OnlineShop.Modules.Checkout.Infrastructure/OnlineShop.Modules.Checkout.Infrastructure.csproj" />
+    <Project Path="Modules/Checkout/OnlineShop.Modules.Checkout.Presentation/OnlineShop.Modules.Checkout.Presentation.csproj" />
+  </Folder>
+  <Folder Name="/Modules/Inventory/">
+    <Project Path="Modules/Inventory/OnlineShop.Modules.Inventory.Application/OnlineShop.Modules.Inventory.Application.csproj" />
+    <Project Path="Modules/Inventory/OnlineShop.Modules.Inventory.Contracts/OnlineShop.Modules.Inventory.Contracts.csproj" />
+    <Project Path="Modules/Inventory/OnlineShop.Modules.Inventory.Domain/OnlineShop.Modules.Inventory.Domain.csproj" />
+    <Project Path="Modules/Inventory/OnlineShop.Modules.Inventory.Infrastructure/OnlineShop.Modules.Inventory.Infrastructure.csproj" />
+    <Project Path="Modules/Inventory/OnlineShop.Modules.Inventory.Presentation/OnlineShop.Modules.Inventory.Presentation.csproj" />
+  </Folder>
+  <Folder Name="/Modules/Notifications/">
+    <Project Path="Modules/Notifications/OnlineShop.Modules.Notifications.Application/OnlineShop.Modules.Notifications.Application.csproj" />
+    <Project Path="Modules/Notifications/OnlineShop.Modules.Notifications.Contracts/OnlineShop.Modules.Notifications.Contracts.csproj" />
+    <Project Path="Modules/Notifications/OnlineShop.Modules.Notifications.Domain/OnlineShop.Modules.Notifications.Domain.csproj" />
+    <Project Path="Modules/Notifications/OnlineShop.Modules.Notifications.Infrastructure/OnlineShop.Modules.Notifications.Infrastructure.csproj" />
+    <Project Path="Modules/Notifications/OnlineShop.Modules.Notifications.Presentation/OnlineShop.Modules.Notifications.Presentation.csproj" />
+  </Folder>
+  <Folder Name="/Modules/Orders/">
+    <Project Path="Modules/Orders/OnlineShop.Modules.Orders.Application/OnlineShop.Modules.Orders.Application.csproj" />
+    <Project Path="Modules/Orders/OnlineShop.Modules.Orders.Contracts/OnlineShop.Modules.Orders.Contracts.csproj" />
+    <Project Path="Modules/Orders/OnlineShop.Modules.Orders.Domain/OnlineShop.Modules.Orders.Domain.csproj" />
+    <Project Path="Modules/Orders/OnlineShop.Modules.Orders.Infrastructure/OnlineShop.Modules.Orders.Infrastructure.csproj" />
+    <Project Path="Modules/Orders/OnlineShop.Modules.Orders.Presentation/OnlineShop.Modules.Orders.Presentation.csproj" />
+  </Folder>
+  <Folder Name="/Modules/Payments/">
+    <Project Path="Modules/Payments/OnlineShop.Modules.Payments.Application/OnlineShop.Modules.Payments.Application.csproj" />
+    <Project Path="Modules/Payments/OnlineShop.Modules.Payments.Contracts/OnlineShop.Modules.Payments.Contracts.csproj" />
+    <Project Path="Modules/Payments/OnlineShop.Modules.Payments.Domain/OnlineShop.Modules.Payments.Domain.csproj" />
+    <Project Path="Modules/Payments/OnlineShop.Modules.Payments.Infrastructure/OnlineShop.Modules.Payments.Infrastructure.csproj" />
+    <Project Path="Modules/Payments/OnlineShop.Modules.Payments.Presentation/OnlineShop.Modules.Payments.Presentation.csproj" />
+  </Folder>
+  <Folder Name="/Modules/Promotions/">
+    <Project Path="Modules/Promotions/OnlineShop.Modules.Promotions.Application/OnlineShop.Modules.Promotions.Application.csproj" />
+    <Project Path="Modules/Promotions/OnlineShop.Modules.Promotions.Contracts/OnlineShop.Modules.Promotions.Contracts.csproj" />
+    <Project Path="Modules/Promotions/OnlineShop.Modules.Promotions.Domain/OnlineShop.Modules.Promotions.Domain.csproj" />
+    <Project Path="Modules/Promotions/OnlineShop.Modules.Promotions.Infrastructure/OnlineShop.Modules.Promotions.Infrastructure.csproj" />
+    <Project Path="Modules/Promotions/OnlineShop.Modules.Promotions.Presentation/OnlineShop.Modules.Promotions.Presentation.csproj" />
+  </Folder>
+  <Folder Name="/Modules/Reviews/">
+    <Project Path="Modules/Reviews/OnlineShop.Modules.Reviews.Application/OnlineShop.Modules.Reviews.Application.csproj" />
+    <Project Path="Modules/Reviews/OnlineShop.Modules.Reviews.Contracts/OnlineShop.Modules.Reviews.Contracts.csproj" />
+    <Project Path="Modules/Reviews/OnlineShop.Modules.Reviews.Domain/OnlineShop.Modules.Reviews.Domain.csproj" />
+    <Project Path="Modules/Reviews/OnlineShop.Modules.Reviews.Infrastructure/OnlineShop.Modules.Reviews.Infrastructure.csproj" />
+    <Project Path="Modules/Reviews/OnlineShop.Modules.Reviews.Presentation/OnlineShop.Modules.Reviews.Presentation.csproj" />
+  </Folder>
+  <Folder Name="/Modules/Rewards/">
+    <Project Path="Modules/Rewards/OnlineShop.Modules.Rewards.Application/OnlineShop.Modules.Rewards.Application.csproj" />
+    <Project Path="Modules/Rewards/OnlineShop.Modules.Rewards.Contracts/OnlineShop.Modules.Rewards.Contracts.csproj" />
+    <Project Path="Modules/Rewards/OnlineShop.Modules.Rewards.Domain/OnlineShop.Modules.Rewards.Domain.csproj" />
+    <Project Path="Modules/Rewards/OnlineShop.Modules.Rewards.Infrastructure/OnlineShop.Modules.Rewards.Infrastructure.csproj" />
+    <Project Path="Modules/Rewards/OnlineShop.Modules.Rewards.Presentation/OnlineShop.Modules.Rewards.Presentation.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="../../tests/OnlineShop.Api.Tests/OnlineShop.Api.Tests.csproj" />
+    <Project Path="../../tests/OnlineShop.Architecture.Tests/OnlineShop.Architecture.Tests.csproj" />
+  </Folder>
+  <Project Path="OnlineShop.Api/OnlineShop.Api.csproj" />
+</Solution>

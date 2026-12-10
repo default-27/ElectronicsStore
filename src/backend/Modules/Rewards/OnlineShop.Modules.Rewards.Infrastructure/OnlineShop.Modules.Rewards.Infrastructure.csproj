@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Rewards infrastructure: persistence, messaging and provider adapters, plus the module's composition entry point. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\BuildingBlocks\OnlineShop.BuildingBlocks.Infrastructure\OnlineShop.BuildingBlocks.Infrastructure.csproj" />
+    <ProjectReference Include="..\OnlineShop.Modules.Rewards.Application\OnlineShop.Modules.Rewards.Application.csproj" />
+    <ProjectReference Include="..\OnlineShop.Modules.Rewards.Presentation\OnlineShop.Modules.Rewards.Presentation.csproj" />
+  </ItemGroup>
+</Project>

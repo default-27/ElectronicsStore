@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Reviews application: use cases and the ports they need. Depends inward on Domain only. -->
+  <ItemGroup>
+    <ProjectReference Include="..\OnlineShop.Modules.Reviews.Domain\OnlineShop.Modules.Reviews.Domain.csproj" />
+    <ProjectReference Include="..\OnlineShop.Modules.Reviews.Contracts\OnlineShop.Modules.Reviews.Contracts.csproj" />
+  </ItemGroup>
+</Project>

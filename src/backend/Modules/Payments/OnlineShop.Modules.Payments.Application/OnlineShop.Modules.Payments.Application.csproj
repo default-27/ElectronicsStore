@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Payments application: use cases and the ports they need. Depends inward on Domain only. -->
+  <ItemGroup>
+    <ProjectReference Include="..\OnlineShop.Modules.Payments.Domain\OnlineShop.Modules.Payments.Domain.csproj" />
+    <ProjectReference Include="..\OnlineShop.Modules.Payments.Contracts\OnlineShop.Modules.Payments.Contracts.csproj" />
+  </ItemGroup>
+</Project>

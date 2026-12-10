@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Orders application: use cases and the ports they need. Depends inward on Domain only. -->
+  <ItemGroup>
+    <ProjectReference Include="..\OnlineShop.Modules.Orders.Domain\OnlineShop.Modules.Orders.Domain.csproj" />
+    <ProjectReference Include="..\OnlineShop.Modules.Orders.Contracts\OnlineShop.Modules.Orders.Contracts.csproj" />
+  </ItemGroup>
+</Project>

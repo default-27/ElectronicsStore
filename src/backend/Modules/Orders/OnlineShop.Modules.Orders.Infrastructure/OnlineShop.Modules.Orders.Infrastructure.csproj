@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Orders infrastructure: persistence, messaging and provider adapters, plus the module's composition entry point. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\BuildingBlocks\OnlineShop.BuildingBlocks.Infrastructure\OnlineShop.BuildingBlocks.Infrastructure.csproj" />
+    <ProjectReference Include="..\OnlineShop.Modules.Orders.Application\OnlineShop.Modules.Orders.Application.csproj" />
+    <ProjectReference Include="..\OnlineShop.Modules.Orders.Presentation\OnlineShop.Modules.Orders.Presentation.csproj" />
+  </ItemGroup>
+</Project>

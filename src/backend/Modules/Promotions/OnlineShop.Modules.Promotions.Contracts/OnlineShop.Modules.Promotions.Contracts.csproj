@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Promotions public contracts: message and module-facing types other modules may reference. -->
+</Project>

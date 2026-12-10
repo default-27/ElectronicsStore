@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Cart application: use cases and the ports they need. Depends inward on Domain only. -->
+  <ItemGroup>
+    <ProjectReference Include="..\OnlineShop.Modules.Cart.Domain\OnlineShop.Modules.Cart.Domain.csproj" />
+    <ProjectReference Include="..\OnlineShop.Modules.Cart.Contracts\OnlineShop.Modules.Cart.Contracts.csproj" />
+  </ItemGroup>
+</Project>

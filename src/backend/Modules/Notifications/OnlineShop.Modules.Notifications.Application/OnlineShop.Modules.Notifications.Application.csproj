@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Notifications application: use cases and the ports they need. Depends inward on Domain only. -->
+  <ItemGroup>
+    <ProjectReference Include="..\OnlineShop.Modules.Notifications.Domain\OnlineShop.Modules.Notifications.Domain.csproj" />
+    <ProjectReference Include="..\OnlineShop.Modules.Notifications.Contracts\OnlineShop.Modules.Notifications.Contracts.csproj" />
+  </ItemGroup>
+</Project>

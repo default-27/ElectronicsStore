@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Cart presentation: HTTP endpoints and request/response mapping. Calls Application only. -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\OnlineShop.Modules.Cart.Application\OnlineShop.Modules.Cart.Application.csproj" />
+  </ItemGroup>
+</Project>

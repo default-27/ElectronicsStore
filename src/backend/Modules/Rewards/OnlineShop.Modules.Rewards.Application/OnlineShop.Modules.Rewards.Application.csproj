@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Rewards application: use cases and the ports they need. Depends inward on Domain only. -->
+  <ItemGroup>
+    <ProjectReference Include="..\OnlineShop.Modules.Rewards.Domain\OnlineShop.Modules.Rewards.Domain.csproj" />
+    <ProjectReference Include="..\OnlineShop.Modules.Rewards.Contracts\OnlineShop.Modules.Rewards.Contracts.csproj" />
+  </ItemGroup>
+</Project>

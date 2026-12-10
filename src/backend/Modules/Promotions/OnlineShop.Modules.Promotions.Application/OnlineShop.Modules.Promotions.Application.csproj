@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Promotions application: use cases and the ports they need. Depends inward on Domain only. -->
+  <ItemGroup>
+    <ProjectReference Include="..\OnlineShop.Modules.Promotions.Domain\OnlineShop.Modules.Promotions.Domain.csproj" />
+    <ProjectReference Include="..\OnlineShop.Modules.Promotions.Contracts\OnlineShop.Modules.Promotions.Contracts.csproj" />
+  </ItemGroup>
+</Project>

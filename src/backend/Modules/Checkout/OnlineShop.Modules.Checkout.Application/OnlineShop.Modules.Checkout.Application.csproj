@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Checkout application: use cases and the ports they need. Depends inward on Domain only. -->
+  <ItemGroup>
+    <ProjectReference Include="..\OnlineShop.Modules.Checkout.Domain\OnlineShop.Modules.Checkout.Domain.csproj" />
+    <ProjectReference Include="..\OnlineShop.Modules.Checkout.Contracts\OnlineShop.Modules.Checkout.Contracts.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Catalog presentation: HTTP endpoints and request/response mapping. Calls Application only. -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\OnlineShop.Modules.Catalog.Application\OnlineShop.Modules.Catalog.Application.csproj" />
+  </ItemGroup>
+</Project>

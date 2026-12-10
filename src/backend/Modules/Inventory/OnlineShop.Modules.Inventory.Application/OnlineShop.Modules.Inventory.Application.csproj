@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Inventory application: use cases and the ports they need. Depends inward on Domain only. -->
+  <ItemGroup>
+    <ProjectReference Include="..\OnlineShop.Modules.Inventory.Domain\OnlineShop.Modules.Inventory.Domain.csproj" />
+    <ProjectReference Include="..\OnlineShop.Modules.Inventory.Contracts\OnlineShop.Modules.Inventory.Contracts.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Catalog application: use cases and the ports they need. Depends inward on Domain only. -->
+  <ItemGroup>
+    <ProjectReference Include="..\OnlineShop.Modules.Catalog.Domain\OnlineShop.Modules.Catalog.Domain.csproj" />
+    <ProjectReference Include="..\OnlineShop.Modules.Catalog.Contracts\OnlineShop.Modules.Catalog.Contracts.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,24 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- API host and composition root: wires platform infrastructure and every module. -->
+  <PropertyGroup>
+    <!-- Local secrets (connection string, Resend key) live in .NET User Secrets, never in the repo. -->
+    <UserSecretsId>ee9c7864-03f4-47ef-afc7-d69379820d65</UserSecretsId>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\BuildingBlocks\OnlineShop.BuildingBlocks.Infrastructure\OnlineShop.BuildingBlocks.Infrastructure.csproj" />
+    <ProjectReference Include="..\Modules\Accounts\OnlineShop.Modules.Accounts.Infrastructure\OnlineShop.Modules.Accounts.Infrastructure.csproj" />
+    <ProjectReference Include="..\Modules\Catalog\OnlineShop.Modules.Catalog.Infrastructure\OnlineShop.Modules.Catalog.Infrastructure.csproj" />
+    <ProjectReference Include="..\Modules\Inventory\OnlineShop.Modules.Inventory.Infrastructure\OnlineShop.Modules.Inventory.Infrastructure.csproj" />
+    <ProjectReference Include="..\Modules\Cart\OnlineShop.Modules.Cart.Infrastructure\OnlineShop.Modules.Cart.Infrastructure.csproj" />
+    <ProjectReference Include="..\Modules\Checkout\OnlineShop.Modules.Checkout.Infrastructure\OnlineShop.Modules.Checkout.Infrastructure.csproj" />
+    <ProjectReference Include="..\Modules\Orders\OnlineShop.Modules.Orders.Infrastructure\OnlineShop.Modules.Orders.Infrastructure.csproj" />
+    <ProjectReference Include="..\Modules\Payments\OnlineShop.Modules.Payments.Infrastructure\OnlineShop.Modules.Payments.Infrastructure.csproj" />
+    <ProjectReference Include="..\Modules\Promotions\OnlineShop.Modules.Promotions.Infrastructure\OnlineShop.Modules.Promotions.Infrastructure.csproj" />
+    <ProjectReference Include="..\Modules\Rewards\OnlineShop.Modules.Rewards.Infrastructure\OnlineShop.Modules.Rewards.Infrastructure.csproj" />
+    <ProjectReference Include="..\Modules\Reviews\OnlineShop.Modules.Reviews.Infrastructure\OnlineShop.Modules.Reviews.Infrastructure.csproj" />
+    <ProjectReference Include="..\Modules\Notifications\OnlineShop.Modules.Notifications.Infrastructure\OnlineShop.Modules.Notifications.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>
