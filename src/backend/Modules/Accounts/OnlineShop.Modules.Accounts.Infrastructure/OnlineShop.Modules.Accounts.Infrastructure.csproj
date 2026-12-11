@@ -1,8 +1,16 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- Accounts infrastructure: persistence, messaging and provider adapters, plus the module's composition entry point. -->
   <ItemGroup>
+    <PackageReference Include="MassTransit.EntityFrameworkCore" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\..\..\BuildingBlocks\OnlineShop.BuildingBlocks.Infrastructure\OnlineShop.BuildingBlocks.Infrastructure.csproj" />
     <ProjectReference Include="..\OnlineShop.Modules.Accounts.Application\OnlineShop.Modules.Accounts.Application.csproj" />
     <ProjectReference Include="..\OnlineShop.Modules.Accounts.Presentation\OnlineShop.Modules.Accounts.Presentation.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="OnlineShop.Modules.Accounts.UnitTests" />
+    <InternalsVisibleTo Include="OnlineShop.Modules.Accounts.IntegrationTests" />
   </ItemGroup>
 </Project>

@@ -20,7 +20,7 @@ public sealed class PlatformEndpointTests(ApiFactory factory) : IClassFixture<Ap
     }
 
     [Fact]
-    public async Task OpenApi_document_is_served_in_development_and_lists_no_feature_endpoints()
+    public async Task OpenApi_document_is_served_in_development_and_lists_module_endpoints_under_api()
     {
         using var client = factory.CreateClient();
 
@@ -28,8 +28,9 @@ public sealed class PlatformEndpointTests(ApiFactory factory) : IClassFixture<Ap
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
-        var hasPaths = document.RootElement.TryGetProperty("paths", out var paths);
-        Assert.True(!hasPaths || !paths.EnumerateObject().Any(), "Phase 00 must not expose feature endpoints.");
+        var paths = document.RootElement.GetProperty("paths").EnumerateObject().Select(p => p.Name).ToList();
+        Assert.Contains("/api/accounts/login", paths);
+        Assert.All(paths, path => Assert.StartsWith("/api/", path, StringComparison.Ordinal));
     }
 
     [Fact]

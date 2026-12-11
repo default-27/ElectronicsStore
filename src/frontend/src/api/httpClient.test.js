@@ -1,47 +1,102 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ApiError, apiRequest } from './httpClient.js'
-
-function mockFetch(status, body, contentType = 'application/json') {
-  const response = new Response(body === undefined ? null : JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': contentType },
-  })
-  return vi.spyOn(globalThis, 'fetch').mockResolvedValue(response)
-}
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { CSRF, json, mockApi } from '../test/mockApi.js'
+import { ApiError, apiRequest, clearCsrfToken, describeError, onSessionExpired } from './httpClient.js'
 
 describe('apiRequest', () => {
-  afterEach(() => vi.restoreAllMocks())
+  beforeEach(() => clearCsrfToken())
 
-  it('prefixes the API base path and returns parsed JSON', async () => {
-    const fetchSpy = mockFetch(200, { ok: true })
+  it('prefixes the API base path, sends cookies same-origin and returns parsed JSON', async () => {
+    const calls = mockApi({ 'GET /api/things': () => json(200, { ok: true }) })
 
     await expect(apiRequest('/things')).resolves.toEqual({ ok: true })
-    expect(fetchSpy).toHaveBeenCalledWith('/api/things', expect.objectContaining({ method: 'GET' }))
+    expect(calls).toHaveLength(1)
+    expect(calls[0].init.credentials).toBe('same-origin')
+    expect(calls[0].init.headers['X-CSRF-TOKEN']).toBeUndefined()
   })
 
-  it('serializes a JSON body', async () => {
-    const fetchSpy = mockFetch(201, { id: 1 })
+  it('fetches a CSRF token once and sends it on unsafe requests with a JSON body', async () => {
+    const calls = mockApi({ ...CSRF, 'POST /api/things': () => json(201, { id: 1 }) })
 
     await apiRequest('/things', { method: 'POST', body: { name: 'x' } })
+    await apiRequest('/things', { method: 'POST', body: { name: 'y' } })
 
-    const [, init] = fetchSpy.mock.calls[0]
-    expect(init.body).toBe('{"name":"x"}')
-    expect(init.headers['Content-Type']).toBe('application/json')
+    const posts = calls.filter((c) => c.key === 'POST /api/things')
+    expect(calls.filter((c) => c.key === 'GET /api/accounts/csrf')).toHaveLength(1)
+    expect(posts[0].init.headers['X-CSRF-TOKEN']).toBe('csrf-1')
+    expect(posts[0].init.body).toBe('{"name":"x"}')
+    expect(posts[0].init.headers['Content-Type']).toBe('application/json')
   })
 
-  it('throws ApiError carrying problem details on failure', async () => {
-    mockFetch(409, { title: 'Conflict', status: 409 }, 'application/problem+json')
+  it('refetches the CSRF token once when the server rejects it', async () => {
+    const calls = mockApi({
+      'GET /api/accounts/csrf': [() => json(200, { token: 'stale' }), () => json(200, { token: 'fresh' })],
+      'POST /api/things': [() => json(400, { code: 'csrf_invalid' }), () => json(204)],
+    })
 
-    const error = await apiRequest('/things').catch((e) => e)
+    await expect(apiRequest('/things', { method: 'POST' })).resolves.toBeNull()
+
+    const posts = calls.filter((c) => c.key === 'POST /api/things')
+    expect(posts.map((p) => p.init.headers['X-CSRF-TOKEN'])).toEqual(['stale', 'fresh'])
+  })
+
+  it('refreshes an expired session once and retries the request', async () => {
+    const calls = mockApi({
+      'GET /api/accounts/profile': [() => json(401, {}), () => json(200, { firstName: 'Jane' })],
+      'POST /api/accounts/refresh': () => json(200, { userId: 'u1' }),
+    })
+
+    await expect(apiRequest('/accounts/profile')).resolves.toEqual({ firstName: 'Jane' })
+    expect(calls.map((c) => c.key)).toEqual(['GET /api/accounts/profile', 'POST /api/accounts/refresh', 'GET /api/accounts/profile'])
+    expect(calls[1].init.headers['X-CSRF-TOKEN']).toBeUndefined()
+  })
+
+  it('reports an ended session when refresh fails', async () => {
+    mockApi({
+      'GET /api/accounts/profile': () => json(401, { title: 'Unauthorized' }),
+      'POST /api/accounts/refresh': () => json(401, { code: 'session_invalid' }),
+    })
+    const listener = vi.fn()
+    const unsubscribe = onSessionExpired(listener)
+
+    const error = await apiRequest('/accounts/profile').catch((e) => e)
+    unsubscribe()
 
     expect(error).toBeInstanceOf(ApiError)
-    expect(error.status).toBe(409)
-    expect(error.problem.title).toBe('Conflict')
+    expect(error.status).toBe(401)
+    expect(listener).toHaveBeenCalledOnce()
   })
 
-  it('returns null for 204 No Content', async () => {
-    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 204 }))
+  it('does not try to refresh when a login is rejected', async () => {
+    const calls = mockApi({ ...CSRF, 'POST /api/accounts/login': () => json(401, { code: 'invalid_credentials', detail: 'Email or password is incorrect.' }) })
+
+    const error = await apiRequest('/accounts/login', { method: 'POST', body: {} }).catch((e) => e)
+
+    expect(error.code).toBe('invalid_credentials')
+    expect(error.message).toBe('Email or password is incorrect.')
+    expect(calls.some((c) => c.key === 'POST /api/accounts/refresh')).toBe(false)
+  })
+
+  it('exposes Retry-After for rate-limited requests', async () => {
+    mockApi({ ...CSRF, 'POST /api/accounts/login': () => json(429, { code: 'rate_limited' }, { 'Retry-After': '42' }) })
+
+    const error = await apiRequest('/accounts/login', { method: 'POST', body: {} }).catch((e) => e)
+
+    expect(error.retryAfterSeconds).toBe(42)
+    expect(describeError(error)).toBe('Too many attempts. Try again in 42 seconds.')
+  })
+
+  it('exposes validation field errors', async () => {
+    mockApi({ ...CSRF, 'POST /api/things': () => json(400, { errors: { email: ['Email is required.'] } }) })
+
+    const error = await apiRequest('/things', { method: 'POST', body: {} }).catch((e) => e)
+
+    expect(error.fieldErrors).toEqual({ email: ['Email is required.'] })
+  })
+
+  it('returns null for 204 No Content and describes network failures', async () => {
+    mockApi({ ...CSRF, 'DELETE /api/things/1': () => new Response(null, { status: 204 }) })
 
     await expect(apiRequest('/things/1', { method: 'DELETE' })).resolves.toBeNull()
+    expect(describeError(new TypeError('Failed to fetch'))).toMatch(/Cannot reach the server/)
   })
 })

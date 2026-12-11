@@ -83,6 +83,8 @@
   <Folder Name="/tests/">
     <Project Path="../../tests/OnlineShop.Api.Tests/OnlineShop.Api.Tests.csproj" />
     <Project Path="../../tests/OnlineShop.Architecture.Tests/OnlineShop.Architecture.Tests.csproj" />
+    <Project Path="../../tests/OnlineShop.Modules.Accounts.IntegrationTests/OnlineShop.Modules.Accounts.IntegrationTests.csproj" />
+    <Project Path="../../tests/OnlineShop.Modules.Accounts.UnitTests/OnlineShop.Modules.Accounts.UnitTests.csproj" />
   </Folder>
   <Project Path="OnlineShop.Api/OnlineShop.Api.csproj" />
 </Solution>

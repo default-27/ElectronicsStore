@@ -64,6 +64,16 @@ Endpoints available after Phase 00:
 
 Feature APIs are mapped by each module under `/api`.
 
+Migrations are per module, using the repo-local `dotnet-ef` tool (`dotnet tool restore` once):
+
+```bash
+dotnet dotnet-ef migrations add <Name> --project src/backend/Modules/Accounts/OnlineShop.Modules.Accounts.Infrastructure --output-dir Persistence/Migrations
+dotnet dotnet-ef migrations script --idempotent --project src/backend/Modules/Accounts/OnlineShop.Modules.Accounts.Infrastructure
+dotnet dotnet-ef database update --project src/backend/Modules/Accounts/OnlineShop.Modules.Accounts.Infrastructure   # needs approval for persistent databases
+```
+
+Integration tests (`tests/OnlineShop.Modules.*.IntegrationTests`) read `ConnectionStrings:DefaultConnection` from the API's User Secrets (or `ONLINESHOP_TEST_DB`), create a disposable `online_shop_test_<guid>` database, migrate it, and drop it afterwards. The database role needs CREATEDB.
+
 ### Frontend (React)
 
 ```bash
@@ -79,14 +89,15 @@ npm test        # Vitest, single run
 
 `src/backend/OnlineShop.Api/appsettings.example.json` documents the required configuration keys and placeholder values. ASP.NET Core does not load this example file automatically. `appsettings.json` holds non-secret defaults only. Use .NET User Secrets for local secrets (preferred; the API project already has a `UserSecretsId`) or an ignored `appsettings.Development.json`. Never put real credentials in the example file or commit local secret files.
 
-The API refuses to start if `ConnectionStrings:OnlineShop` is missing. Set local values:
+The API refuses to start if `ConnectionStrings:DefaultConnection` is missing. Set local values:
 
 ```bash
-dotnet user-secrets set "ConnectionStrings:OnlineShop" "Host=localhost;Port=5432;Database=online_shop;Username=<db-user>;Password=<db-password>" --project src/backend/OnlineShop.Api
-dotnet user-secrets set "Resend:ApiKey" "<resend-api-key>" --project src/backend/OnlineShop.Api
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Port=5432;Database=online_shop;Username=<db-user>;Password=<db-password>" --project src/backend/OnlineShop.Api
+dotnet user-secrets set "Resend:ApiToken" "<resend-api-token>" --project src/backend/OnlineShop.Api
+dotnet user-secrets set "Accounts:ChallengeHmacKey" "<32+ random characters>" --project src/backend/OnlineShop.Api
 ```
 
-Resend is configured for sandbox use in development. The sender and sandbox recipient are described in `appsettings.example.json`; real customer email delivery requires a verified sending domain and an explicit configuration change.
+Resend is configured for sandbox use in development. In Phase 01 the actual Resend SDK call in `ResendSandboxEmailSender` is a commented-out placeholder, so no email is sent yet. The sender and sandbox recipient are described in `appsettings.example.json`; real customer email delivery requires a verified sending domain and an explicit configuration change.
 
 ## Documentation Entry Point
 

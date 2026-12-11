@@ -22,6 +22,15 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment(environment);
-        builder.UseSetting("ConnectionStrings:OnlineShop", "Host=localhost;Database=onlineshop_unused_by_api_tests");
+        builder.UseSetting("ConnectionStrings:DefaultConnection", "Host=localhost;Database=onlineshop_unused_by_api_tests");
+        UseRequiredTestSettings(builder);
+    }
+
+    /// <summary>Non-secret test values for settings that are secrets in real environments.</summary>
+    public static void UseRequiredTestSettings(IWebHostBuilder builder)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        builder.UseSetting("Accounts:ChallengeHmacKey", "test-only-challenge-hmac-key-0123456789abcdef");
+        builder.UseSetting("Resend:ApiToken", "test-only-resend-token");
     }
 }

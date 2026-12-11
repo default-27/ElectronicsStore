@@ -51,9 +51,11 @@ public static class PersistenceExtensions
         ArgumentException.ThrowIfNullOrWhiteSpace(schema);
 
         services.AddDbContext<TContext>((provider, options) =>
-            options.UseNpgsql(provider.GetRequiredService<NpgsqlDataSource>(), npgsql => npgsql
+            options.UseNpgsql(
+                provider.GetRequiredService<NpgsqlDataSource>(), npgsql => npgsql
                 .MigrationsHistoryTable(MigrationsHistoryTable, schema)
-                .MigrationsAssembly(typeof(TContext).Assembly.GetName().Name)));
+                .MigrationsAssembly(typeof(TContext).Assembly.GetName().Name)
+            ));
 
         return services;
     }

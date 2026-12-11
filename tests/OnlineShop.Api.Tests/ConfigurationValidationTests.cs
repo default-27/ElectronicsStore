@@ -12,11 +12,12 @@ public sealed class ConfigurationValidationTests
         using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
             builder.UseEnvironment("Testing");
-            builder.UseSetting("ConnectionStrings:OnlineShop", string.Empty);
+            builder.UseSetting("ConnectionStrings:DefaultConnection", string.Empty);
+            ApiFactory.UseRequiredTestSettings(builder);
         });
 
         var exception = Assert.Throws<OptionsValidationException>(() => factory.CreateClient());
 
-        Assert.Contains("ConnectionStrings:OnlineShop", exception.Message, StringComparison.Ordinal);
+        Assert.Contains("ConnectionStrings:DefaultConnection", exception.Message, StringComparison.Ordinal);
     }
 }
