@@ -2,41 +2,46 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { clearCsrfToken } from '../../api/httpClient.js'
 import App from '../../App.jsx'
-import { CATEGORIES, PRODUCTS } from '../../data/sampleCatalog.js'
-import { availabilityOf, formatUsd } from '../../lib/format.js'
-import { mockApi, SIGNED_OUT } from '../../test/mockApi.js'
+import { CATALOG_HOME, CATEGORIES } from '../../test/catalogFixtures.js'
+import { json, mockApi, SIGNED_OUT } from '../../test/mockApi.js'
 
 describe('HomePage', () => {
   beforeEach(() => {
     clearCsrfToken()
     window.location.hash = ''
-    mockApi(SIGNED_OUT)
   })
 
-  it('presents the main storefront sections', () => {
+  it('presents the storefront sections from catalog data', async () => {
+    mockApi({ ...SIGNED_OUT, ...CATALOG_HOME })
     render(<App />)
 
-    for (const name of ['Shop by category', 'Featured products', 'New arrivals', 'Top rated by customers', 'Shop by brand']) {
-      expect(screen.getByRole('heading', { level: 2, name })).toBeInTheDocument()
+    for (const name of ['Shop by category', 'New arrivals', 'Under $100', 'Shop by brand']) {
+      expect(await screen.findByRole('heading', { level: 2, name })).toBeInTheDocument()
     }
     const categories = screen.getByRole('region', { name: 'Shop by category' })
+    expect(await within(categories).findByRole('link', { name: /Audio/ })).toHaveAttribute('href', '#/category/audio')
     expect(within(categories).getAllByRole('link').length).toBe(CATEGORIES.length + 1)
+    expect(within(screen.getByRole('region', { name: 'Shop by brand' })).getByRole('link', { name: 'Voltix' })).toHaveAttribute('href', '#/brand/voltix')
   })
 
-  it('shows USD prices, ratings and availability on product cards', () => {
+  it('shows USD prices without ratings, and no stock claim while availability is unknown', async () => {
+    mockApi({ ...SIGNED_OUT, ...CATALOG_HOME })
     render(<App />)
 
-    const featured = screen.getByRole('region', { name: 'Featured products' })
-    const first = within(featured).getAllByRole('article')[0]
-    const product = PRODUCTS[0]
-    expect(within(first).getByRole('link', { name: product.name })).toHaveAttribute('href', `#/product/${product.slug}`)
-    expect(within(first).getByText(formatUsd(product.price))).toBeInTheDocument()
-    expect(within(first).getByText(`Rated ${product.rating.toFixed(1)} out of 5 from ${product.reviewCount} reviews`)).toBeInTheDocument()
-    expect(within(first).getByText(availabilityOf(product.stock).label)).toBeInTheDocument()
+    const arrivals = await screen.findByRole('region', { name: 'New arrivals' })
+    const [single, multi] = await within(arrivals).findAllByRole('article')
+    expect(within(single).getByRole('link', { name: 'Studio ANC Headphones' })).toHaveAttribute('href', '#/product/studio-anc')
+    expect(within(single).getByText('$249.99')).toBeInTheDocument()
+    expect(within(single).queryByText(/In stock|out of 5/)).not.toBeInTheDocument()
+    expect(within(multi).getByText('From $1,249.00')).toBeInTheDocument()
+    expect(within(multi).getByRole('link', { name: /Choose options/ })).toHaveAttribute('href', '#/product/aero-14')
+    expect(screen.queryByRole('heading', { name: /Top rated/ })).not.toBeInTheDocument()
   })
 
-  it('does not advertise out-of-scope features', () => {
+  it('does not advertise out-of-scope features', async () => {
+    mockApi({ ...SIGNED_OUT, ...CATALOG_HOME })
     render(<App />)
+    await screen.findByRole('heading', { name: 'New arrivals' })
 
     const text = document.body.textContent.toLowerCase()
     for (const phrase of ['wishlist', 'cash on delivery', 'free delivery', 'free shipping', 'track your order', 'returns', 'pre-order']) {
@@ -44,28 +49,43 @@ describe('HomePage', () => {
     }
   })
 
-  it('adds an in-stock product to the demo cart and announces it', async () => {
+  it('adds a single-variant product to the demo cart and announces it', async () => {
+    mockApi({ ...SIGNED_OUT, ...CATALOG_HOME })
     render(<App />)
 
-    const featured = screen.getByRole('region', { name: 'Featured products' })
-    fireEvent.click(within(featured).getAllByRole('button', { name: /^Add to cart/ })[0])
+    const arrivals = await screen.findByRole('region', { name: 'New arrivals' })
+    fireEvent.click(await within(arrivals).findByRole('button', { name: /^Add to cart/ }))
 
     expect(screen.getByRole('link', { name: 'Cart, 1 item' })).toBeInTheDocument()
-    expect(await screen.findByText(`${PRODUCTS[0].name} added to your cart (demo).`)).toBeInTheDocument()
+    expect(await screen.findByText('Studio ANC Headphones added to your cart (demo).')).toBeInTheDocument()
   })
 
-  it('offers a back-in-stock alert instead of add to cart for out-of-stock products', async () => {
+  it('disables buying out-of-stock products', async () => {
+    mockApi({ ...SIGNED_OUT, ...CATALOG_HOME })
     render(<App />)
 
-    const outOfStock = PRODUCTS.find((p) => p.stock === 0)
-    const button = screen.getAllByRole('button', { name: `Notify me when ${outOfStock.name} is back in stock` })[0]
-    fireEvent.click(button)
+    const rail = await screen.findByRole('region', { name: 'Under $100' })
+    expect(await within(rail).findByRole('button', { name: /Out of stock/ })).toBeDisabled()
+  })
 
-    expect(await screen.findByText(`We'll email you when ${outOfStock.name} is back in stock (demo).`)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Cart, 0 items' })).toBeInTheDocument()
+  it('hides product sections when the catalog is empty and reports load failures', async () => {
+    mockApi({
+      ...SIGNED_OUT,
+      'GET /api/catalog/categories': () => json(503, { title: 'Unavailable' }),
+      'GET /api/catalog/products?sort=newest&pageSize=8': () => json(200, { items: [], page: 1, pageSize: 8, totalCount: 0 }),
+      'GET /api/catalog/products?maxPrice=100&sort=price_asc&pageSize=10': () => json(200, { items: [], page: 1, pageSize: 10, totalCount: 0 }),
+      'GET /api/catalog/brands?pageSize=8': () => json(200, { items: [], page: 1, pageSize: 8, totalCount: 0 }),
+    })
+    render(<App />)
+
+    const categories = screen.getByRole('region', { name: 'Shop by category' })
+    expect(await within(categories).findByRole('alert')).toHaveTextContent('Something went wrong')
+    expect(screen.queryByRole('heading', { name: 'New arrivals' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Shop by brand' })).not.toBeInTheDocument()
   })
 
   it('searches from the header', () => {
+    mockApi({ ...SIGNED_OUT, ...CATALOG_HOME })
     render(<App />)
 
     const [search] = screen.getAllByRole('searchbox', { name: 'Search products' })
@@ -75,8 +95,10 @@ describe('HomePage', () => {
     expect(window.location.hash).toBe('#/search?q=laptop')
   })
 
-  it('opens and closes the category menu with the keyboard', () => {
+  it('opens and closes the category menu with the keyboard', async () => {
+    mockApi({ ...SIGNED_OUT, ...CATALOG_HOME })
     render(<App />)
+    await screen.findAllByRole('link', { name: 'Laptops' })
 
     fireEvent.click(screen.getByRole('button', { name: 'Open categories menu' }))
     const dialog = screen.getByRole('dialog', { name: 'Shop by category' })

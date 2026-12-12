@@ -1,8 +1,16 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- Catalog infrastructure: persistence, messaging and provider adapters, plus the module's composition entry point. -->
   <ItemGroup>
+    <PackageReference Include="MassTransit.EntityFrameworkCore" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\..\..\BuildingBlocks\OnlineShop.BuildingBlocks.Infrastructure\OnlineShop.BuildingBlocks.Infrastructure.csproj" />
     <ProjectReference Include="..\OnlineShop.Modules.Catalog.Application\OnlineShop.Modules.Catalog.Application.csproj" />
     <ProjectReference Include="..\OnlineShop.Modules.Catalog.Presentation\OnlineShop.Modules.Catalog.Presentation.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="OnlineShop.Modules.Catalog.UnitTests" />
+    <InternalsVisibleTo Include="OnlineShop.Modules.Catalog.IntegrationTests" />
   </ItemGroup>
 </Project>

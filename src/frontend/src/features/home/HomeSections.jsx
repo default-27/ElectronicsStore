@@ -9,8 +9,12 @@ import {
   ShieldIcon,
   TagIcon,
 } from '../../components/ui/Icons.jsx'
-import { BRANDS, CATEGORIES, PHOTOS, SAMPLE_COUPON, unsplashSrcSet, unsplashUrl } from '../../data/sampleCatalog.js'
+import { CATEGORY_PHOTOS, PHOTOS, SAMPLE_COUPON, unsplashSrcSet, unsplashUrl } from '../../data/siteImagery.js'
 import { formatUsd } from '../../lib/format.js'
+import { catalogApi } from '../catalog/catalogApi.js'
+import { useCatalogNav } from '../catalog/catalogNavState.js'
+import { ErrorState, LoadingState } from '../catalog/StatusViews.jsx'
+import { useApiData } from '../catalog/useApiData.js'
 import { ProductCard } from './ProductCard.jsx'
 
 function SectionHeader({ id, title, action }) {
@@ -134,27 +138,46 @@ export function BenefitsBar() {
   )
 }
 
+function CategoryArt({ category }) {
+  const photo = CATEGORY_PHOTOS[category.slug]
+  if (!photo) {
+    return (
+      <span aria-hidden="true" className="grid size-full place-items-center text-3xl font-bold text-brand-700">
+        {category.name.charAt(0)}
+      </span>
+    )
+  }
+  return (
+    <img
+      src={unsplashUrl(photo, { w: 224, h: 224 })}
+      alt=""
+      width="112"
+      height="112"
+      loading="lazy"
+      decoding="async"
+      className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
+    />
+  )
+}
+
 export function CategoryGrid() {
+  const { status, categories, error, reload } = useCatalogNav()
   return (
     <section aria-labelledby="categories-title" className="section container-page">
       <SectionHeader id="categories-title" title="Shop by category" action={{ href: '#/categories', label: 'All categories' }} />
+      {status === 'loading' && <LoadingState label="Loading categories…" />}
+      {status === 'error' && <ErrorState error={error} onRetry={reload} />}
       <ul className="grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-5 xl:grid-cols-9">
-        {CATEGORIES.map((category) => (
-          <li key={category.slug}>
-            <a href={`#/category/${category.slug}`} className="group flex flex-col items-center gap-2 text-center no-underline">
+        {categories.map((category) => (
+          <li key={category.categoryId}>
+            <a href={`#/category/${encodeURIComponent(category.slug)}`} className="group flex flex-col items-center gap-2 text-center no-underline">
               <span className="block aspect-square w-full max-w-28 overflow-hidden rounded-full border border-border bg-surface-muted transition-shadow group-hover:shadow-card-hover">
-                <img
-                  src={unsplashUrl(category.photo, { w: 224, h: 224 })}
-                  alt=""
-                  width="112"
-                  height="112"
-                  loading="lazy"
-                  decoding="async"
-                  className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
-                />
+                <CategoryArt category={category} />
               </span>
               <span className="text-sm font-semibold text-ink group-hover:text-brand-700">{category.name}</span>
-              <span className="-mt-2 text-xs text-ink-muted">{category.productCount} products</span>
+              <span className="-mt-2 text-xs text-ink-muted">
+                {category.productCount} {category.productCount === 1 ? 'product' : 'products'}
+              </span>
             </a>
           </li>
         ))}
@@ -163,23 +186,46 @@ export function CategoryGrid() {
   )
 }
 
-export function ProductGridSection({ id, title, products, action }) {
+/** Loads products for a home section; renders nothing when the catalog has none to show. */
+function useHomeProducts(params, key) {
+  return useApiData((signal) => catalogApi.searchProducts(params, signal), key)
+}
+
+function ProductsState({ result, children }) {
+  if (result.status === 'loading') return <LoadingState label="Loading products…" />
+  if (result.status === 'error') return <ErrorState error={result.error} onRetry={result.reload} />
+  return children(result.data.items)
+}
+
+export function ProductGridSection({ id, title, query, action }) {
+  const result = useHomeProducts(query, `${id}:${JSON.stringify(query)}`)
+  if (result.status === 'ready' && result.data.items.length === 0) {
+    return null
+  }
   return (
     <section aria-labelledby={id} className="section container-page pt-0">
       <SectionHeader id={id} title={title} action={action} />
-      <ul className="grid-products">
-        {products.map((product) => (
-          <li key={product.slug}>
-            <ProductCard product={product} />
-          </li>
-        ))}
-      </ul>
+      <ProductsState result={result}>
+        {(products) => (
+          <ul className="grid-products">
+            {products.map((product) => (
+              <li key={product.productId}>
+                <ProductCard product={product} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </ProductsState>
     </section>
   )
 }
 
-export function ProductRail({ id, title, products, action }) {
+export function ProductRail({ id, title, query, action }) {
   const listRef = useRef(null)
+  const result = useHomeProducts(query, `${id}:${JSON.stringify(query)}`)
+  if (result.status === 'ready' && result.data.items.length === 0) {
+    return null
+  }
   const scrollBy = (direction) => {
     const list = listRef.current
     list?.scrollBy({ left: direction * list.clientWidth * 0.9, behavior: 'smooth' })
@@ -203,13 +249,17 @@ export function ProductRail({ id, title, products, action }) {
           </button>
         </div>
       </div>
-      <ul ref={listRef} className="rail">
-        {products.map((product) => (
-          <li key={product.slug} className="rail-item">
-            <ProductCard product={product} />
-          </li>
-        ))}
-      </ul>
+      <ProductsState result={result}>
+        {(products) => (
+          <ul ref={listRef} className="rail">
+            {products.map((product) => (
+              <li key={product.productId} className="rail-item">
+                <ProductCard product={product} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </ProductsState>
     </section>
   )
 }
@@ -271,15 +321,20 @@ export function PromoBanners() {
 }
 
 export function BrandStrip() {
+  const result = useApiData((signal) => catalogApi.listBrands({ pageSize: 8 }, signal), 'home-brands')
+  const brands = result.data?.items ?? []
+  if (result.status !== 'ready' || brands.length === 0) {
+    return null
+  }
   return (
     <section aria-labelledby="brands-title" className="section surface-tint">
       <div className="container-page">
         <SectionHeader id="brands-title" title="Shop by brand" action={{ href: '#/brands', label: 'All brands' }} />
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
-          {BRANDS.map((brand) => (
+          {brands.map((brand) => (
             <li key={brand.slug}>
               <a
-                href={`#/brand/${brand.slug}`}
+                href={`#/brand/${encodeURIComponent(brand.slug)}`}
                 className="flex h-16 items-center justify-center rounded-md border border-border bg-surface px-3 text-center text-sm font-bold tracking-wide text-ink-secondary no-underline transition hover:border-brand-600 hover:text-brand-700"
               >
                 {brand.name}

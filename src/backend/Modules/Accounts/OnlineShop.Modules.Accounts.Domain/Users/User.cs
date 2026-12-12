@@ -11,9 +11,7 @@ public sealed class User
     public const int MaxPasswordHashLength = 500;
     private readonly List<UserRole> roles = [];
 
-    private User()
-    {
-    }
+    private User() {  }
 
     public Guid Id { get; private set; }
 

@@ -24,3 +24,35 @@ export function useHashRoute() {
 
   return route
 }
+
+/**
+ * Matches a path against a pattern with `:name` segments ("/product/:slug").
+ * Returns the decoded params, or null when the path does not match.
+ */
+export function matchRoute(path, pattern) {
+  const pathParts = path.split('/').filter(Boolean)
+  const patternParts = pattern.split('/').filter(Boolean)
+  if (pathParts.length !== patternParts.length) {
+    return null
+  }
+  const params = {}
+  for (let i = 0; i < patternParts.length; i += 1) {
+    const expected = patternParts[i]
+    if (expected.startsWith(':')) {
+      try {
+        params[expected.slice(1)] = decodeURIComponent(pathParts[i])
+      } catch {
+        return null
+      }
+    } else if (expected !== pathParts[i]) {
+      return null
+    }
+  }
+  return params
+}
+
+/** Builds a "#/path?query" href, dropping empty query values. */
+export function hrefTo(path, params) {
+  const entries = Object.entries(params ?? {}).filter(([, value]) => value !== undefined && value !== null && value !== '')
+  return `#${path}${entries.length ? `?${new URLSearchParams(entries)}` : ''}`
+}

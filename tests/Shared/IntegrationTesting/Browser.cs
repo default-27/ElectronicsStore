@@ -1,7 +1,7 @@
 using System.Net.Http.Json;
 using System.Text.Json;
 
-namespace OnlineShop.Modules.Accounts.IntegrationTests.Infrastructure;
+namespace OnlineShop.IntegrationTesting;
 
 /// <summary>One device with its own cookies. Unsafe requests carry a fresh CSRF token like the React client.</summary>
 public sealed class Browser(HttpClient http) : IDisposable

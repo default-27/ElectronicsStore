@@ -2,7 +2,7 @@
 // and a slide-in category drawer on small screens.
 import { useEffect, useId, useRef, useState } from 'react'
 import { useAuth } from '../../auth/useAuth.js'
-import { CATEGORIES } from '../../data/sampleCatalog.js'
+import { useCatalogNav } from '../../features/catalog/catalogNavState.js'
 import { useDemoCart } from '../../features/cart/demoCartState.js'
 import { navigate } from '../../navigation.js'
 import { CartIcon, CloseIcon, MenuIcon, SearchIcon, UserIcon } from '../ui/Icons.jsx'
@@ -56,6 +56,11 @@ function AccountLinks() {
   if (status === 'signed-in') {
     return (
       <div className="flex items-center gap-1">
+        {profile?.roles?.includes('ADMIN') && (
+          <a href="#/admin/catalog" className="btn btn-ghost btn-sm text-white hover:bg-white/10 hover:text-white">
+            Admin
+          </a>
+        )}
         <a href="#/account" className="btn btn-ghost btn-sm text-white hover:bg-white/10 hover:text-white">
           <UserIcon size={20} />
           <span className="sr-only sm:not-sr-only">Hi, {profile?.firstName ?? 'there'}</span>
@@ -104,6 +109,7 @@ function CartLink() {
 }
 
 function CategoryDrawer({ open, onClose }) {
+  const { categories } = useCatalogNav()
   const closeRef = useRef(null)
   const titleId = useId()
 
@@ -144,10 +150,10 @@ function CategoryDrawer({ open, onClose }) {
         </div>
         <nav aria-label="Categories" className="flex-1 overflow-y-auto py-2">
           <ul>
-            {CATEGORIES.map((category) => (
-              <li key={category.slug}>
+            {categories.map((category) => (
+              <li key={category.categoryId}>
                 <a
-                  href={`#/category/${category.slug}`}
+                  href={`#/category/${encodeURIComponent(category.slug)}`}
                   onClick={onClose}
                   className="flex min-h-11 items-center justify-between px-4 text-ink no-underline hover:bg-surface-muted hover:text-brand-700"
                 >
@@ -172,6 +178,7 @@ function CategoryDrawer({ open, onClose }) {
 }
 
 export function SiteHeader() {
+  const { categories } = useCatalogNav()
   const [menuOpen, setMenuOpen] = useState(false)
   const searchId = useId()
   const mobileSearchId = useId()
@@ -212,10 +219,10 @@ export function SiteHeader() {
 
       <nav aria-label="Categories" className="hidden border-b border-border bg-brand-50 lg:block">
         <ul className="container-page flex h-11 items-center gap-1">
-          {CATEGORIES.map((category) => (
-            <li key={category.slug}>
+          {categories.map((category) => (
+            <li key={category.categoryId}>
               <a
-                href={`#/category/${category.slug}`}
+                href={`#/category/${encodeURIComponent(category.slug)}`}
                 className="inline-flex h-9 items-center rounded-sm px-3 text-sm font-medium text-ink no-underline hover:bg-brand-100 hover:text-brand-800"
               >
                 {category.name}
@@ -223,6 +230,11 @@ export function SiteHeader() {
             </li>
           ))}
           <li className="ml-auto">
+            <a href="#/products" className="inline-flex h-9 items-center px-3 text-sm font-semibold text-brand-700">
+              All products
+            </a>
+          </li>
+          <li>
             <a href="#/brands" className="inline-flex h-9 items-center px-3 text-sm font-semibold text-brand-700">
               All brands
             </a>

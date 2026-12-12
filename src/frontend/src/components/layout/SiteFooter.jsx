@@ -1,4 +1,4 @@
-import { CATEGORIES } from '../../data/sampleCatalog.js'
+import { useCatalogNav } from '../../features/catalog/catalogNavState.js'
 import { BrandLogo } from './SiteHeader.jsx'
 
 const CURRENT_YEAR = new Date().getFullYear()
@@ -35,6 +35,12 @@ function FooterColumn({ title, links }) {
 }
 
 export function SiteFooter() {
+  const { categories } = useCatalogNav()
+  const shopLinks = [
+    ...categories.slice(0, 5).map((c) => ({ href: `#/category/${encodeURIComponent(c.slug)}`, label: c.name })),
+    { href: '#/products', label: 'All products' },
+    { href: '#/brands', label: 'All brands' },
+  ]
   return (
     <footer className="surface-night mt-auto">
       <div className="container-page grid gap-8 py-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:py-14">
@@ -46,7 +52,7 @@ export function SiteFooter() {
         </div>
         <FooterColumn
           title="Shop"
-          links={CATEGORIES.slice(0, 6).map((c) => ({ href: `#/category/${c.slug}`, label: c.name }))}
+          links={shopLinks}
         />
         <FooterColumn title="Account" links={ACCOUNT_LINKS} />
         <FooterColumn title="Help" links={HELP_LINKS} />

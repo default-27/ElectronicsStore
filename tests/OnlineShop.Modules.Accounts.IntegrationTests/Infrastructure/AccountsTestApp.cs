@@ -1,16 +1,17 @@
-using MassTransit;
+using OnlineShop.BuildingBlocks.Infrastructure.Messaging;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using OnlineShop.Modules.Accounts.Application.Abstractions;
+using OnlineShop.Modules.Accounts.Infrastructure.Persistence;
 using OnlineShop.Modules.Notifications.Application;
 
 namespace OnlineShop.Modules.Accounts.IntegrationTests.Infrastructure;
 
 /// <summary>The API host on a disposable PostgreSQL database, with a test clock, captured emails and recorded messages.</summary>
-public sealed class AccountsTestApp : IAsyncLifetime
+public sealed class AccountsTestApp : IAsyncLifetime, IApiTestHost
 {
     public TestDatabase Database { get; private set; } = null!;
 
@@ -24,7 +25,7 @@ public sealed class AccountsTestApp : IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
-        Database = await TestDatabase.CreateAsync();
+        Database = await TestDatabase.CreateAsync(ModuleMigration.For<AccountsDbContext>(AccountsDbContext.Schema, options => new AccountsDbContext(options)));
         Factory = new AccountsApiFactory(Database.ConnectionString);
         _ = Factory.Server;
     }
@@ -86,7 +87,7 @@ public sealed class AccountsApiFactory(string connectionString, IReadOnlyDiction
             services.AddSingleton<IEmailSender>(Emails);
             services.RemoveAll<IAccountsMessagePublisher>();
             services.AddScoped<IAccountsMessagePublisher>(provider =>
-                new RecordingPublisher(provider.GetRequiredService<IPublishEndpoint>(), Published));
+                new RecordingPublisher(provider.GetRequiredService<ModuleBusOutbox<AccountsDbContext>>().PublishEndpoint, Published));
         });
     }
 }

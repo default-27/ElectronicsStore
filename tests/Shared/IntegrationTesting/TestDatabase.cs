@@ -2,13 +2,12 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Npgsql;
 using OnlineShop.BuildingBlocks.Infrastructure.Persistence;
-using OnlineShop.Modules.Accounts.Infrastructure.Persistence;
 
-namespace OnlineShop.Modules.Accounts.IntegrationTests.Infrastructure;
+namespace OnlineShop.IntegrationTesting;
 
 /// <summary>
 /// Creates a dedicated, disposable database (<c>online_shop_test_&lt;guid&gt;</c>) on the developer's
-/// PostgreSQL server, applies the Accounts migrations, and drops it afterwards. The server
+/// PostgreSQL server, applies the given modules' migrations, and drops it afterwards. The server
 /// connection comes from <c>ONLINESHOP_TEST_DB</c> or the API's User Secrets
 /// (<c>ConnectionStrings:DefaultConnection</c>) with the database name replaced, so the developer's
 /// own database is never touched. The connection string is never printed.
@@ -31,7 +30,7 @@ public sealed class TestDatabase
 
     public string ConnectionString { get; }
 
-    public static async Task<TestDatabase> CreateAsync()
+    public static async Task<TestDatabase> CreateAsync(params ModuleMigration[] migrations)
     {
         var server = Environment.GetEnvironmentVariable("ONLINESHOP_TEST_DB")
             ?? new ConfigurationBuilder().AddUserSecrets(ApiUserSecretsId).Build().GetConnectionString(PostgreSqlOptions.ConnectionStringName)
@@ -53,11 +52,9 @@ public sealed class TestDatabase
         builder.Pooling = true;
         var database = new TestDatabase(maintenance, name, builder.ConnectionString);
 
-        var options = new DbContextOptionsBuilder<AccountsDbContext>()
-            .UseNpgsql(database.ConnectionString, npgsql => npgsql.MigrationsHistoryTable(PersistenceExtensions.MigrationsHistoryTable, AccountsDbContext.Schema))
-            .Options;
-        await using (var context = new AccountsDbContext(options))
+        foreach (var migration in migrations)
         {
+            await using var context = migration.CreateContext(database.ConnectionString);
             await context.Database.MigrateAsync().ConfigureAwait(false);
         }
 
@@ -105,4 +102,14 @@ public sealed class TestDatabase
 
         return await command.ExecuteNonQueryAsync().ConfigureAwait(false);
     }
+}
+
+/// <summary>How to build one module's DbContext (with its own migrations history table) for migration.</summary>
+public sealed record ModuleMigration(Func<string, DbContext> CreateContext)
+{
+    public static ModuleMigration For<TContext>(string schema, Func<DbContextOptions<TContext>, TContext> create)
+        where TContext : DbContext =>
+        new(connectionString => create(new DbContextOptionsBuilder<TContext>()
+            .UseNpgsql(connectionString, npgsql => npgsql.MigrationsHistoryTable(PersistenceExtensions.MigrationsHistoryTable, schema))
+            .Options));
 }

@@ -1,5 +1,5 @@
-// Storefront home page. Uses SAMPLE data (src/data/sampleCatalog.js) until Catalog/Inventory APIs exist.
-import { FEATURED_PRODUCT_SLUGS, newArrivals, productBySlug, topRated } from '../../data/sampleCatalog.js'
+// Storefront home page. Categories, brands and products come from the Catalog API; ratings arrive with
+// Reviews (Phase 08) and stock with Inventory (Phase 03).
 import {
   AccountBand,
   BenefitsBar,
@@ -11,7 +11,8 @@ import {
   PromoBanners,
 } from './HomeSections.jsx'
 
-const FEATURED = FEATURED_PRODUCT_SLUGS.map(productBySlug)
+const NEW_ARRIVALS_QUERY = { sort: 'newest', pageSize: 8 }
+const UNDER_100_QUERY = { maxPrice: 100, sort: 'price_asc', pageSize: 10 }
 
 export function HomePage() {
   return (
@@ -20,14 +21,13 @@ export function HomePage() {
       <BenefitsBar />
       <CategoryGrid />
       <ProductGridSection
-        id="featured-title"
-        title="Featured products"
-        products={FEATURED}
-        action={{ href: '#/products', label: 'View all' }}
+        id="new-title"
+        title="New arrivals"
+        query={NEW_ARRIVALS_QUERY}
+        action={{ href: '#/products?sort=newest', label: 'View all' }}
       />
       <PromoBanners />
-      <ProductRail id="new-title" title="New arrivals" products={newArrivals()} action={{ href: '#/products?sort=newest', label: 'See all' }} />
-      <ProductRail id="top-rated-title" title="Top rated by customers" products={topRated(6)} />
+      <ProductRail id="under-100-title" title="Under $100" query={UNDER_100_QUERY} action={{ href: '#/products?maxPrice=100&sort=price_asc', label: 'See all' }} />
       <BrandStrip />
       <AccountBand />
     </>

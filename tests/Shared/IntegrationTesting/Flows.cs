@@ -2,9 +2,19 @@ using System.Net;
 using System.Text.RegularExpressions;
 using OnlineShop.Modules.Notifications.Application;
 
-namespace OnlineShop.Modules.Accounts.IntegrationTests.Infrastructure;
+namespace OnlineShop.IntegrationTesting;
 
 public sealed record TestAccount(Guid UserId, string Email, string Password, Browser Browser);
+
+/// <summary>What the shared flows need from a module's test app: browsers, captured emails and the test database.</summary>
+public interface IApiTestHost
+{
+    TestDatabase Database { get; }
+
+    CapturingEmailSender Emails { get; }
+
+    Browser NewBrowser();
+}
 
 /// <summary>Common multi-step flows, performed through the public HTTP API.</summary>
 public static partial class Flows
@@ -25,7 +35,7 @@ public static partial class Flows
         await browser.PostAsync("/api/accounts/login", new { email, password, deviceName });
 
     /// <summary>Registers, verifies the email with the emailed code and signs in.</summary>
-    public static async Task<TestAccount> CreateSignedInAccountAsync(AccountsTestApp app, string? phone = null)
+    public static async Task<TestAccount> CreateSignedInAccountAsync(IApiTestHost app, string? phone = null)
     {
         ArgumentNullException.ThrowIfNull(app);
         var browser = app.NewBrowser();
@@ -48,12 +58,23 @@ public static partial class Flows
         return new TestAccount(json.RootElement.GetProperty("userId").GetGuid(), email, Password, browser);
     }
 
-    public static async Task GrantAdminInDatabaseAsync(AccountsTestApp app, Guid userId)
+    public static async Task GrantAdminInDatabaseAsync(IApiTestHost app, Guid userId)
     {
         ArgumentNullException.ThrowIfNull(app);
         await app.Database.ExecuteAsync(
             "INSERT INTO accounts.user_roles (user_id, role_id, created_at) VALUES ($1, '0193a1f0-0000-7000-8000-000000000002', now())",
             userId);
+    }
+
+    /// <summary>A signed-in ADMIN: grants the role in the database, then signs in again so the cookie carries it.</summary>
+    public static async Task<TestAccount> CreateSignedInAdminAsync(IApiTestHost app)
+    {
+        ArgumentNullException.ThrowIfNull(app);
+        var account = await CreateSignedInAccountAsync(app);
+        await GrantAdminInDatabaseAsync(app, account.UserId);
+        using var login = await LoginAsync(account.Browser, account.Email);
+        Assert.Equal(HttpStatusCode.OK, login.StatusCode);
+        return account;
     }
 
     [GeneratedRegex(@"\b\d{6}\b")]

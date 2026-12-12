@@ -21,6 +21,9 @@ public static class MessagingExtensions
     {
         ArgumentNullException.ThrowIfNull(modules);
 
+        // Per-module Bus Outbox publishing (see ModuleBusOutbox<TDbContext>).
+        services.AddScoped(typeof(ModuleBusOutbox<>));
+
         services.AddMassTransit(bus =>
         {
             bus.SetKebabCaseEndpointNameFormatter();

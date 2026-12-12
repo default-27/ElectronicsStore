@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { clearCsrfToken } from './api/httpClient.js'
 import App from './App.jsx'
+import { CATALOG_HOME } from './test/catalogFixtures.js'
 import { json, mockApi, PROFILE, SIGNED_OUT } from './test/mockApi.js'
 
 async function goTo(hash) {
@@ -18,7 +19,7 @@ describe('App shell', () => {
   })
 
   it('renders the storefront landmarks and the home page at the root route', async () => {
-    mockApi(SIGNED_OUT)
+    mockApi({ ...SIGNED_OUT, ...CATALOG_HOME })
     render(<App />)
 
     const banner = screen.getByRole('banner')
@@ -29,7 +30,7 @@ describe('App shell', () => {
   })
 
   it('has a skip link that moves focus to the main content without changing the route', () => {
-    mockApi(SIGNED_OUT)
+    mockApi({ ...SIGNED_OUT, ...CATALOG_HOME })
     render(<App />)
 
     fireEvent.click(screen.getByRole('link', { name: 'Skip to main content' }))
@@ -39,7 +40,7 @@ describe('App shell', () => {
   })
 
   it('greets a signed-in user using the server profile', async () => {
-    mockApi({ 'GET /api/accounts/profile': () => json(200, PROFILE) })
+    mockApi({ ...CATALOG_HOME, 'GET /api/accounts/profile': () => json(200, PROFILE) })
     render(<App />)
 
     const banner = screen.getByRole('banner')
@@ -48,7 +49,7 @@ describe('App shell', () => {
   })
 
   it('shows account pages inside the legacy wrapper', async () => {
-    mockApi(SIGNED_OUT)
+    mockApi({ ...SIGNED_OUT, ...CATALOG_HOME })
     render(<App />)
 
     await goTo('#/register')
@@ -58,11 +59,19 @@ describe('App shell', () => {
   })
 
   it('shows a coming-soon page for storefront routes that are not built yet', async () => {
-    mockApi(SIGNED_OUT)
+    mockApi({ ...SIGNED_OUT, ...CATALOG_HOME })
     render(<App />)
 
-    await goTo('#/search?q=headphones')
+    await goTo('#/orders')
 
-    expect(screen.getByRole('heading', { name: 'Search results for “headphones”' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'This page is on its way' })).toBeInTheDocument()
+  })
+
+  it('shows the admin link only to administrators', async () => {
+    mockApi({ ...CATALOG_HOME, 'GET /api/accounts/profile': () => json(200, { ...PROFILE, roles: ['ADMIN', 'CUSTOMER'] }) })
+    render(<App />)
+
+    const banner = screen.getByRole('banner')
+    expect(await within(banner).findByRole('link', { name: 'Admin' })).toHaveAttribute('href', '#/admin/catalog')
   })
 })
