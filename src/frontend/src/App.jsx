@@ -1,6 +1,7 @@
-// Application shell: layout landmarks, account navigation and hash-based page selection.
+// Application shell: storefront header/footer, hash-based page selection, and providers.
 import { AuthProvider } from './auth/AuthContext.jsx'
-import { useAuth } from './auth/useAuth.js'
+import { SiteFooter } from './components/layout/SiteFooter.jsx'
+import { SiteHeader } from './components/layout/SiteHeader.jsx'
 import { AccountPage } from './features/accounts/AccountPage.jsx'
 import {
   ConfirmEmailChangePage,
@@ -10,11 +11,13 @@ import {
   ResetPasswordPage,
   VerifyEmailPage,
 } from './features/accounts/AuthPages.jsx'
-import { navigate, useHashRoute } from './navigation.js'
+import { DemoCartProvider } from './features/cart/DemoCartProvider.jsx'
+import { ComingSoonPage } from './features/home/ComingSoonPage.jsx'
+import { HomePage } from './features/home/HomePage.jsx'
+import { useHashRoute } from './navigation.js'
 
-const CURRENT_YEAR = new Date().getFullYear()
-
-const PAGES = {
+// Account pages still use the legacy styles (src/styles/legacy.css) until they are migrated.
+const LEGACY_PAGES = {
   '/register': RegisterPage,
   '/verify-email': VerifyEmailPage,
   '/login': LoginPage,
@@ -24,65 +27,48 @@ const PAGES = {
   '/account': AccountPage,
 }
 
-function AccountNav() {
-  const { status, profile, signOut } = useAuth()
+function CurrentPage() {
+  const route = useHashRoute()
 
-  if (status === 'loading') {
-    return null
+  if (route.path === '/') {
+    return <HomePage />
   }
 
-  if (status === 'signed-in') {
+  const LegacyPage = LEGACY_PAGES[route.path]
+  if (LegacyPage) {
     return (
-      <nav aria-label="Account" className="app-nav">
-        <a href="#/account">{profile?.firstName ? `Hi, ${profile.firstName}` : 'Account'}</a>
-        <button
-          type="button"
-          className="link-button"
-          onClick={async () => {
-            await signOut().catch(() => {})
-            navigate('/login', { signedOut: '1' })
-          }}
-        >
-          Sign out
-        </button>
-      </nav>
+      <div className="legacy-page section container-page">
+        <LegacyPage params={route.params} />
+      </div>
     )
   }
 
-  return (
-    <nav aria-label="Account" className="app-nav">
-      <a href="#/login">Sign in</a>
-      <a href="#/register">Create account</a>
-    </nav>
-  )
-}
-
-function CurrentPage() {
-  const route = useHashRoute()
-  const Page = PAGES[route.path]
-  return Page ? <Page params={route.params} /> : null
+  return <ComingSoonPage path={route.path} params={route.params} />
 }
 
 export default function App() {
   return (
     <AuthProvider>
-      <div className="app-shell">
-        <a className="skip-link" href="#main-content">
-          Skip to main content
-        </a>
-        <header className="app-header">
-          <a className="app-brand" href="/">
-            Electronics Store
+      <DemoCartProvider>
+        <div className="flex min-h-dvh flex-col">
+          <a
+            className="skip-link-ds"
+            href="#main-content"
+            onClick={(event) => {
+              // Hash routing owns the URL fragment: move focus without changing the route.
+              event.preventDefault()
+              document.getElementById('main-content')?.focus()
+            }}
+          >
+            Skip to main content
           </a>
-          <AccountNav />
-        </header>
-        <main id="main-content" className="app-main" tabIndex={-1}>
-          <CurrentPage />
-        </main>
-        <footer className="app-footer">
-          <small>&copy; {CURRENT_YEAR} Electronics Store</small>
-        </footer>
-      </div>
+          <SiteHeader />
+          <main id="main-content" className="flex-1" tabIndex={-1}>
+            <CurrentPage />
+          </main>
+          <SiteFooter />
+        </div>
+      </DemoCartProvider>
     </AuthProvider>
   )
 }

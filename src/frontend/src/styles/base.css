@@ -1,0 +1,148 @@
+/* Element defaults on top of Tailwind Preflight. Pages style themselves with the primitives in components.css. */
+@layer base {
+  :root {
+    /* Non-utility tokens: control and layout dimensions shared by primitives. */
+    --control-h-sm: 2.25rem;
+    --control-h-md: 2.75rem;
+    --control-h-lg: 3.25rem;
+    --header-h: 4rem;
+    --space-section: 2rem;
+    --gutter: 1rem;
+    --focus-ring: 2px solid var(--color-brand-600);
+    --focus-ring-offset: 2px;
+
+    color-scheme: light;
+    font-family: var(--font-sans);
+    font-size: 100%;
+    line-height: var(--leading-normal);
+    color: var(--color-ink);
+    background-color: var(--color-surface);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  @variant md {
+    :root {
+      --gutter: 1.5rem;
+    }
+  }
+
+  @variant lg {
+    :root {
+      --header-h: 4.5rem;
+      --space-section: 3.5rem;
+      --gutter: 2.5rem;
+    }
+  }
+
+  body {
+    min-height: 100dvh;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--leading-tight);
+    color: var(--color-ink);
+    text-wrap: balance;
+  }
+
+  /* Fluid headings: mobile size -> desktop size. */
+  h1 {
+    font-size: clamp(1.875rem, 1.5rem + 1.5vw, 2.5rem);
+  }
+
+  h2 {
+    font-size: clamp(1.375rem, 1.2rem + 0.75vw, 1.75rem);
+  }
+
+  h3 {
+    font-size: clamp(1.125rem, 1.07rem + 0.25vw, 1.25rem);
+  }
+
+  h4 {
+    font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  }
+
+  h5,
+  h6 {
+    font-size: var(--text-base);
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  small {
+    font-size: var(--text-sm);
+  }
+
+  a {
+    color: var(--color-brand-600);
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+  }
+
+  a:hover {
+    color: var(--color-brand-700);
+  }
+
+  /* Always-visible keyboard focus (the reference removes outlines; we do not). */
+  :focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  ::selection {
+    background-color: var(--color-brand-100);
+    color: var(--color-ink);
+  }
+
+  img,
+  picture,
+  video,
+  svg {
+    max-width: 100%;
+  }
+
+  img {
+    height: auto;
+  }
+
+  input,
+  select,
+  textarea,
+  button {
+    font: inherit;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-ink-muted);
+    opacity: 1;
+  }
+
+  hr {
+    border-color: var(--color-border);
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

@@ -1,8 +1,15 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { clearCsrfToken } from './api/httpClient.js'
 import App from './App.jsx'
 import { json, mockApi, PROFILE, SIGNED_OUT } from './test/mockApi.js'
+
+async function goTo(hash) {
+  await act(async () => {
+    window.location.hash = hash
+    window.dispatchEvent(new HashChangeEvent('hashchange'))
+  })
+}
 
 describe('App shell', () => {
   beforeEach(() => {
@@ -10,41 +17,52 @@ describe('App shell', () => {
     window.location.hash = ''
   })
 
-  it('renders the layout landmarks and an empty home page', async () => {
+  it('renders the storefront landmarks and the home page at the root route', async () => {
     mockApi(SIGNED_OUT)
     render(<App />)
 
-    expect(screen.getByRole('banner')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Electronics Store' })).toHaveAttribute('href', '/')
-    expect(screen.getByRole('main')).toBeEmptyDOMElement()
+    const banner = screen.getByRole('banner')
+    expect(within(banner).getByRole('link', { name: 'Electronics Store home' })).toHaveAttribute('href', '#/')
+    expect(screen.getByRole('main')).toContainElement(screen.getByRole('heading', { level: 1 }))
     expect(screen.getByRole('contentinfo')).toBeInTheDocument()
-    expect(await screen.findByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '#/login')
+    expect(await within(banner).findByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '#/login')
   })
 
-  it('offers a skip link to the main content', () => {
+  it('has a skip link that moves focus to the main content without changing the route', () => {
     mockApi(SIGNED_OUT)
     render(<App />)
 
-    expect(screen.getByRole('link', { name: 'Skip to main content' })).toHaveAttribute('href', '#main-content')
+    fireEvent.click(screen.getByRole('link', { name: 'Skip to main content' }))
+
+    expect(screen.getByRole('main')).toHaveFocus()
+    expect(window.location.hash).toBe('')
   })
 
   it('greets a signed-in user using the server profile', async () => {
     mockApi({ 'GET /api/accounts/profile': () => json(200, PROFILE) })
     render(<App />)
 
-    expect(await screen.findByRole('link', { name: 'Hi, Jane' })).toHaveAttribute('href', '#/account')
-    expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument()
+    const banner = screen.getByRole('banner')
+    expect(await within(banner).findByRole('link', { name: /Hi, Jane/ })).toHaveAttribute('href', '#/account')
+    expect(within(banner).getByRole('button', { name: 'Sign out' })).toBeInTheDocument()
   })
 
-  it('shows the page for the current hash route', async () => {
+  it('shows account pages inside the legacy wrapper', async () => {
     mockApi(SIGNED_OUT)
     render(<App />)
 
-    await act(async () => {
-      window.location.hash = '#/register'
-      window.dispatchEvent(new HashChangeEvent('hashchange'))
-    })
+    await goTo('#/register')
 
-    expect(screen.getByRole('heading', { name: 'Create an account' })).toBeInTheDocument()
+    const heading = screen.getByRole('heading', { name: 'Create an account' })
+    expect(heading.closest('.legacy-page')).not.toBeNull()
+  })
+
+  it('shows a coming-soon page for storefront routes that are not built yet', async () => {
+    mockApi(SIGNED_OUT)
+    render(<App />)
+
+    await goTo('#/search?q=headphones')
+
+    expect(screen.getByRole('heading', { name: 'Search results for “headphones”' })).toBeInTheDocument()
   })
 })
